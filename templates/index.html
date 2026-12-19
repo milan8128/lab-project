@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartFace | Local Access Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="hero">
+    <span class="eyebrow">LOCAL COMPUTER VISION DEMO</span>
+    <h1>SmartFace</h1>
+    <p>Face detection and recognition for a locally monitored access-control demonstration.</p>
+    <div class="actions">
+      <a class="button" href="{{ url_for('dashboard') }}">Open dashboard</a>
+      <a class="button button-secondary" href="{{ url_for('users') }}">Manage enrolled users</a>
+    </div>
+    <p class="notice">This demo displays an access decision only. It does not operate a physical lock.</p>
+  </main>
+</body>
+</html>

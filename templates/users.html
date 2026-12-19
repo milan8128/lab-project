@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Users | SmartFace</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">SmartFace</a>
+    <nav><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('users') }}">Users</a></nav>
+  </header>
+  <main class="container">
+    <div class="page-heading"><div><span class="eyebrow">ENROLLMENT</span><h1>Manage users</h1></div></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <section class="panel">
+      <h2>Enroll a person</h2>
+      <p class="muted">Select several clear, front-facing JPG or PNG photos. Images stay in this project folder.</p>
+      <form class="enroll-form" method="post" enctype="multipart/form-data" action="{{ url_for('create_user') }}">
+        <label>Full name<input name="name" maxlength="80" required autocomplete="off"></label>
+        <label>Face images<input name="images" type="file" accept=".jpg,.jpeg,.png" multiple required></label>
+        <button class="button" type="submit">Add user</button>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="panel-title"><h2>Enrolled users</h2><a class="text-link" href="{{ url_for('dashboard') }}">Train model →</a></div>
+      {% if users %}
+        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Added (UTC)</th><th></th></tr></thead>
+        <tbody>{% for user in users %}
+          <tr><td>{{ user.name }}</td><td>{{ user.created_at }}</td><td>
+            <form method="post" action="{{ url_for('remove_user', user_id=user.id) }}" onsubmit="return confirm('Remove this user and their enrolled photos?')">
+              <button class="button button-danger" type="submit">Remove</button>
+            </form>
+          </td></tr>
+        {% endfor %}</tbody></table></div>
+      {% else %}<p class="muted">No users enrolled yet.</p>{% endif %}
+    </section>
+  </main>
+</body>
+</html>

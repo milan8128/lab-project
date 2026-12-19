@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | SmartFace</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">SmartFace</a>
+    <nav><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('users') }}">Users</a></nav>
+  </header>
+  <main class="container">
+    <div class="page-heading">
+      <div><span class="eyebrow">ACCESS MONITOR</span><h1>Dashboard</h1></div>
+      <form method="post" action="{{ url_for('train') }}">
+        <button class="button" type="submit">Train / refresh model</button>
+      </form>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <section class="stats">
+      <article class="card"><span>Enrolled people</span><strong>{{ data.total_users }}</strong></article>
+      <article class="card"><span>Access events</span><strong>{{ data.total_events }}</strong></article>
+      <article class="card"><span>Granted events</span><strong>{{ data.granted }}</strong></article>
+    </section>
+    <section class="panel">
+      <h2>Live camera</h2>
+      <p class="muted">Camera access is handled locally by the computer running this application.</p>
+      <img class="video" src="{{ url_for('video_feed') }}" alt="Live camera feed">
+      <p class="notice">Recognition results are a demonstration, not a secure identity check.</p>
+    </section>
+    <section class="panel">
+      <h2>Recent access events</h2>
+      {% if data.recent_logs %}
+        <div class="table-wrap"><table>
+          <thead><tr><th>Person</th><th>Decision</th><th>Distance</th><th>Time (UTC)</th></tr></thead>
+          <tbody>{% for event in data.recent_logs %}
+            <tr><td>{{ event.person_name }}</td><td><span class="badge {{ event.decision|lower }}">{{ event.decision }}</span></td>
+              <td>{{ "%.3f"|format(event.distance) if event.distance is not none else "—" }}</td><td>{{ event.created_at }}</td></tr>
+          {% endfor %}</tbody>
+        </table></div>
+      {% else %}<p class="muted">No events yet. Start the camera feed to record access decisions.</p>{% endif %}
+    </section>
+  </main>
+</body>
+</html>
